@@ -1,0 +1,51 @@
+
+name: Build RuangBelajar APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'RuangBelajar-Android-Project.zip'
+      - '.github/workflows/build-apk.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download repository
+        uses: actions/checkout@v4
+
+      - name: Extract Android project
+        run: |
+          unzip RuangBelajar-Android-Project.zip -d .
+          cd RuangBelajar-Android
+          ls
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Build APK
+        run: |
+          cd RuangBelajar-Android
+          gradle assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: RuangBelajar-APK
+          path: RuangBelajar-Android/app/build/outputs/apk/debug/app-debug.apk
